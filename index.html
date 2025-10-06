@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Executar ECR (Serverless)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    button { padding: 8px 14px; }
+    pre { background: #111; color: #eee; padding: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h3>Executar consulta ECR</h3>
+
+  <label>External IDs (opcional, separados por vírgula):</label><br>
+  <input id="exts" style="width:420px" placeholder="876221758116864"><br><br>
+
+  <button id="btn">Executar</button>
+  <button id="btnXlsx" title="Baixar XLSX">Baixar XLSX</button>
+
+  <h4>Resposta</h4>
+  <pre id="out">Clique em Executar…</pre>
+
+  <script>
+    const apiBase = location.origin; // se a index.html estiver na mesma Vercel
+    // Se hospedar a página em outro lugar, defina aqui a URL da função:
+    // const apiBase = 'https://SEU-PROJ.vercel.app';
+
+    document.getElementById('btn').onclick = async () => {
+      const exts = document.getElementById('exts').value.trim();
+      const body = exts ? { extIds: exts.split(',').map(s => s.trim()).filter(Boolean) } : {};
+
+      try {
+        const res = await fetch(`${apiBase}/api/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        document.getElementById('out').textContent =
+          JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('out').textContent = 'Erro: ' + e.message;
+      }
+    };
+
+    document.getElementById('btnXlsx').onclick = async () => {
+      const exts = document.getElementById('exts').value.trim();
+      const qs = exts ? `?format=xlsx&extIds=${encodeURIComponent(exts)}` : '?format=xlsx';
+      // Abre direto o download do XLSX
+      window.location.href = `${apiBase}/api/run${qs}`;
+    };
+  </script>
+</body>
+</html>
